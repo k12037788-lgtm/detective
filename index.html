@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новогодний детектив</title>
+<meta name="claude:search" content="Новогодняя детективная игра для команд: вычеркнуть лишние напитки, время и подозреваемых и описать преступление. У организатора есть панель с ответами. Тёмный зимний дизайн со снегом и колокольчиками.">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--night:#0c1d2e;--pine:#14372f;--paper:#f2ead8;--ink:#2a2118;--red:#a8202e;--gold:#e3b660;--snow:#eef4fa}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#2b4a68,transparent 55%),linear-gradient(var(--night),var(--pine));background-color:var(--night);color:var(--snow);font:17px/1.5 'PT Serif',Georgia,serif}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{position:relative;max-width:34rem;margin:0 auto;padding:56px 16px 40px}
+h1,h2{font-family:'Yeseva One',Georgia,serif;font-weight:400;text-align:center;line-height:1.2;margin:0 0 12px}
+h1{font-size:2.3rem;color:var(--gold);text-shadow:0 0 24px #e3b66066}
+h2{font-size:1.35rem}
+p{text-align:center}
+.file{background:var(--paper);color:var(--ink);border-radius:4px;padding:20px 16px;margin:18px 0;box-shadow:0 14px 34px #0007;outline:1px solid var(--gold);outline-offset:-7px}
+input,textarea{width:100%;font:inherit;padding:12px;border:1px solid #8a7a5c;border-radius:4px;background:#fffdf6;color:var(--ink);margin:6px 0}
+button{font:inherit;cursor:pointer;transition:.2s}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold)}
+.main{width:100%;margin-top:10px;padding:13px;background:var(--red);color:#fff;border:2px solid var(--gold);border-radius:40px;font-weight:700}
+.main:disabled{opacity:.45;cursor:default}
+.link{display:block;margin:10px auto;background:none;border:0;color:inherit;text-decoration:underline}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed #a8987a;padding:11px 8px;color:var(--ink)}
+.item span{background:linear-gradient(var(--red),var(--red)) 0 55%/0 3px no-repeat;transition:background-size .35s,opacity .35s}
+.item.off span{background-size:100% 3px;opacity:.45}
+.hint{font-size:.9rem;font-style:italic;margin:0 0 6px}
+.ok{color:#1d6b42}
+#snd{position:absolute;top:10px;right:12px;background:#0006;color:var(--snow);border:1px solid var(--gold);border-radius:30px;padding:5px 12px;font-size:.85rem}
+.seal{width:96px;height:96px;margin:10px auto;border-radius:50%;background:var(--red);border:5px double var(--gold);display:grid;place-items:center;font-size:44px;animation:s .5s}
+@keyframes s{from{transform:scale(2);opacity:0}}
+.row{overflow-wrap:anywhere}
+.tag{display:inline-block;padding:1px 10px;border-radius:20px;background:#e3b660;font-size:.85rem}
+.tag.done{background:#1d6b42;color:#fff}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@400;700&family=PT+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1d10;--red:#7c1c14;--gold:#c9a15a;--snow:#dccdaa;--night:#0b0806}
+body{background:radial-gradient(ellipse 80% 55% at 50% 12%,#5a3f22aa,transparent 70%),repeating-linear-gradient(92deg,#1a110b 0 7px,#150e09 7px 15px);background-color:var(--night);font-family:'PT Mono','Courier New',monospace;font-size:16px}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 40px #000d}
+h1,h2{font-family:'Old Standard TT',Georgia,serif;font-weight:700}
+h1{color:#e2c184;text-shadow:0 2px 0 #000,0 0 30px #c9a15a55}
+.file{position:relative;margin:34px 0;border-radius:2px;outline:0;background:radial-gradient(circle at 88% 8%,transparent 30px,#7a4a1c33 33px,transparent 38px),radial-gradient(ellipse at 10% 95%,#6b3f1766,transparent 45%),radial-gradient(ellipse at center,#e3d2a8 45%,#b59660);box-shadow:0 18px 40px #000c,inset 0 0 40px #6b421b88;transform:rotate(-.6deg)}
+.file:nth-child(even){transform:rotate(.6deg)}
+.file:before{content:'';position:absolute;top:-13px;left:22px;width:74px;height:26px;background:#cdbb8fcc;transform:rotate(-5deg);box-shadow:0 1px 3px #0006}
+#lists .file:after{content:'СЕКРЕТНО';position:absolute;top:8px;right:8px;font:700 11px 'Old Standard TT',serif;color:var(--red);border:2px solid;padding:1px 6px;transform:rotate(9deg);opacity:.7}
+input,textarea{background:repeating-linear-gradient(transparent 0 27px,#6b4a2a55 27px 28px);border:0;border-bottom:2px solid #5c4024;border-radius:0;line-height:28px}
+input::placeholder,textarea::placeholder{color:#6d5638}
+.main{background:#6d1710;color:#f0dfb8;border:3px double #e3c98f;border-radius:3px;box-shadow:0 4px 10px #0007}
+.item{border-bottom:1px solid #6b4a2a55}
+.item span{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M1 12Q30 7 55 11T99 8M3 9Q40 13 70 9T97 12M6 14L94 6' fill='none' stroke='%23333' stroke-width='1.6' opacity='.85'/%3E%3C/svg%3E") 0 50%/0 100% no-repeat}
+.item.off span{background-size:100% 100%;opacity:.6}
+.ok{color:#2f5a2a}
+.seal{border-radius:50%;background:radial-gradient(circle at 35% 30%,#a6362a,#5a0f0a);border:6px ridge #7c1c14;box-shadow:0 8px 20px #000a}
+#snd{border-radius:3px}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<button id="snd">🔔 Звук включён</button>
+<p id="warn" class="file" hidden></p>
+
+<section id="start">
+<div class="seal">🔍</div>
+<h1>Новогодний детектив</h1>
+<p>В праздничную ночь совершено преступление. Назовите свою команду сыщиков.</p>
+<div class="file">
+<input id="name" maxlength="40" placeholder="Название команды" aria-label="Название команды">
+<button class="main" id="go">Готово</button>
+<button class="link" id="org">Панель организатора</button>
+</div>
+</section>
+
+<section id="login" hidden>
+<h2>Панель организатора</h2>
+<div class="file">
+<input id="pass" type="password" inputmode="numeric" placeholder="Пароль" aria-label="Пароль">
+<button class="main" id="enter">Войти</button>
+<p id="err" role="alert"></p>
+<button class="link back">Назад</button>
+</div>
+</section>
+
+<section id="case" hidden>
+<h1>Дело № 31/12</h1>
+<p>Команда «<b id="team"></b>». Нажимайте на лишние варианты, чтобы вычеркнуть их. В каждом списке должен остаться один.</p>
+<div id="lists"></div>
+<div class="file">
+<h2><label for="det">Подробности преступления</label></h2>
+<textarea id="det" rows="4" maxlength="1500" placeholder="Напишите пару предложений"></textarea>
+<button class="main" id="send" disabled>Отправить</button>
+<p id="msg" role="status"></p>
+</div>
+</section>
+
+<section id="done" hidden>
+<div class="seal">✉️</div>
+<h1>Дело отправлено</h1>
+<p>Ваша версия у организатора. С наступающим!</p>
+</section>
+
+<section id="panel" hidden>
+<h1>Картотека сыщиков</h1>
+<div id="teams"></div>
+<button class="link back">Выйти</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const LISTS=[['drink','Напиток',['Молоко','Вино','Шампанское','Яблочный сидр','Чай','Мятный лимонад']],
+['time','Время',['17:00','19:00','20:00','21:00','22:00','23:00','00:00']],
+['person','Личность',['Лакей (Кирилл)','Миссис Клаус (Полина)','Странник (Гриша)','Дед Мороз (Артем)','Снегурочка (Марк)']]];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* звуки: мягкие колокольчики */
+let ac,mute=false;
+function bell(notes,gap=.11,vol=.09){
+ if(mute)return;
+ try{ac=ac||new AudioContext();ac.resume();
+ notes.forEach((f,i)=>[1,2.76].forEach((m,j)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;
+ o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(j?vol/7:vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+(j?.5:1.6));
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.7)}))}catch(e){}
+}
+/* карандаш по бумаге: шорох из отфильтрованного шума */
+function pencil(erase){
+ if(mute)return;
+ try{ac=ac||new AudioContext();ac.resume();
+ const len=erase?.3:.42,n=Math.floor(ac.sampleRate*len),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);let grain=1;
+ for(let i=0;i<n;i++){if(i%90===0)grain=.25+Math.random()*.75;const p=i/n;d[i]=(Math.random()*2-1)*grain*Math.pow(Math.abs(Math.sin(p*Math.PI*(erase?4:3))),.6)}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;
+ f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(erase?1300:3200,ac.currentTime);f.frequency.linearRampToValueAtTime(erase?900:4600,ac.currentTime+len);
+ g.gain.value=.35;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}
+}
+$('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔕 Звук выключен':'🔔 Звук включён';bell([1047])};
+
+/* общая база: Firebase Realtime Database */
+const DB_URL='https://detective-27ab6-default-rtdb.europe-west1.firebasedatabase.app';
+async function req(path,opt){const r=await fetch(DB_URL.replace(/\/+$/,'')+'/nd/'+path+'.json',opt);if(!r.ok)throw new Error(r.status);return r.json()}
+const fix=t=>({...t,det:t.det||'',off:{drink:[],time:[],person:[],...t.off}});
+const db=DB_URL.startsWith('https://')?{
+ doc:p=>({set:v=>req(p,{method:'PUT',body:JSON.stringify(v)}),delete:()=>req(p,{method:'DELETE'})}),
+ collection:p=>({onSnapshot(ok,fail){let on=true,timer,last;
+  const tick=async()=>{try{const data=await req(p),j=JSON.stringify(data);if(on&&j!==last){last=j;ok({docs:Object.entries(data||{}).map(([id,v])=>({id,data:()=>fix(v)}))})}}catch(e){if(on){last=null;fail(e)}}if(on)timer=setTimeout(tick,3000)};
+  tick();return()=>{on=false;clearTimeout(timer)}}})
+}:null;
+const ready=Promise.resolve();
+if(!db){$('warn').hidden=false;$('warn').textContent='База ещё не подключена: ответы не дойдут до организатора.'}
+
+let me=store.get('nd-team'),timer,unsub,isOrg=false;
+function show(id){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);scrollTo(0,0)}
+function save(){return db.doc('teams/'+me.id).set({name:me.name,status:me.status,off:me.off,det:me.det,at:me.at})}
+
+function draw(){
+ $('team').textContent=me.name;$('det').value=me.det;$('lists').textContent='';
+ LISTS.forEach(([key,title,items])=>{
+  const box=document.createElement('div');box.className='file';
+  box.innerHTML='<h2></h2><p class="hint"></p>';box.firstChild.textContent=title;
+  const hint=box.children[1];
+  const upd=()=>{const left=items.length-me.off[key].length;hint.textContent=left===1?'Версия выбрана ✓':left?'Осталось вычеркнуть: '+(left-1):'Верните один вариант';hint.className='hint'+(left===1?' ok':'')};
+  items.forEach((t,i)=>{const b=document.createElement('button');b.className='item';b.innerHTML='<span></span>';b.firstChild.textContent=t;
+   const mark=()=>{const o=me.off[key].includes(i);b.classList.toggle('off',o);b.setAttribute('aria-pressed',o)};
+   b.onclick=()=>{const a=me.off[key],n=a.indexOf(i);n<0?a.push(i):a.splice(n,1);pencil(n>=0);mark();upd();changed()};
+   mark();box.append(b)});
+  upd();$('lists').append(box)});
+ check();
+}
+function complete(){return LISTS.every(([k,,it])=>it.length-me.off[k].length===1)&&me.det.trim()}
+function check(){$('send').disabled=!complete();$('msg').textContent=complete()?'':'Оставьте по одному варианту и напишите подробности.'}
+function changed(){check();store.set('nd-team',me);clearTimeout(timer);
+ timer=setTimeout(()=>{if(db&&me.status==='filling')save().catch(()=>{})},800)}
+$('det').oninput=()=>{me.det=$('det').value;changed()};
+
+$('go').onclick=async()=>{
+ const name=$('name').value.trim();if(!name){$('name').focus();return}
+ bell([523,659,784,1047]);
+ if(!me||me.name!==name)me={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,status:'filling',off:{drink:[],time:[],person:[]},det:'',at:Date.now()};
+ store.set('nd-team',me);
+ if(me.status==='done'){show('done');return}
+ draw();show('case');
+ await ready;if(db&&me.status==='filling')save().catch(()=>{$('msg').textContent='Нет связи с базой. Проверьте интернет.'});
+};
+
+$('send').onclick=async()=>{
+ $('send').disabled=true;$('msg').textContent='Отправляем…';clearTimeout(timer);
+ await ready;
+ try{if(!db)throw 0;me.status='done';await save();store.set('nd-team',me);bell([784,988,1175,1568,1175,1568],.14);show('done')}
+ catch(e){me.status='filling';$('send').disabled=false;$('msg').textContent='Не отправилось. Проверьте интернет, затем нажмите ещё раз.'}
+};
+
+$('org').onclick=()=>{bell([880]);show('login');$('pass').focus()};
+$('enter').onclick=async()=>{
+ if($('pass').value!=='027749'){$('err').textContent='Неверный пароль';bell([220,196]);return}
+ $('err').textContent='';$('pass').value='';isOrg=true;bell([659,880,1319]);show('panel');
+ $('teams').textContent='Загружаем…';await ready;
+ if(!db||!isOrg){$('teams').textContent='Ответы недоступны без общей базы.';return}
+ if(unsub)unsub();
+ unsub=db.collection('teams').onSnapshot(render,()=>{$('teams').textContent='Не удалось загрузить. Откройте страницу заново.'});
+};
+function render(snap){
+ const box=$('teams');box.textContent=snap.docs.length?'':'Пока ни одна команда не начала.';
+ [...snap.docs].sort((a,b)=>a.data().at-b.data().at).forEach(d=>{
+  const t=d.data(),c=document.createElement('div');c.className='file row';
+  const add=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;c.append(e);return e};
+  add('h2',String(t.name));
+  const done=t.status==='done';
+  add('span',done?'Ответ получен':'в процессе заполнения','tag'+(done?' done':''));
+  if(done){LISTS.forEach(([k,title,items])=>add('div',title+': '+items.filter((_,i)=>!t.off[k].includes(i)).join(', ')));add('div','Подробности преступления: '+t.det)}
+  const del=add('button','Удалить','link');
+  del.onclick=()=>{if(del.dataset.sure)db.doc('teams/'+d.id).delete().catch(()=>del.textContent='Нет прав на удаление');else{del.dataset.sure=1;del.textContent='Точно удалить?'}};
+  box.append(c)});
+}
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{isOrg=false;if(unsub)unsub();unsub=null;show('start')});
+$('name').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('pass').onkeydown=e=>{if(e.key==='Enter')$('enter').click()};
+
+/* снег */
+const cv=$('snow'),x=cv.getContext('2d');
+const flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.6}));
+function snow(){cv.width=innerWidth;cv.height=innerHeight;x.fillStyle='#fff9';
+ flakes.forEach(f=>{f.y=(f.y+f.r/2500)%1;x.beginPath();x.arc(f.x*cv.width+Math.sin(f.y*20+f.r*9)*8,f.y*cv.height,f.r,0,7);x.fill()});
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(snow)}
+snow();
+</script>
+</body>
+</html>
